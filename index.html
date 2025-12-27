@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canada Heritage Network Hub | atmospheric Intelligence</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --canada-red: #C0392B;
+            --heritage-gold: #D4AF37;
+            --deep-navy: #1A252F;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: #0f172a; 
+            color: #f1f5f9;
+        }
+        
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+        /* Custom Scrollbar for the Left Menu */
+        .history-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .history-sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .history-sidebar::-webkit-scrollbar-thumb {
+            background: var(--canada-red);
+            border-radius: 10px;
+        }
+
+        #map { 
+            height: 100%; 
+            width: 100%; 
+            filter: grayscale(0.2) contrast(1.1);
+        }
+
+        .custom-popup .leaflet-popup-content-wrapper {
+            background: rgba(15, 23, 42, 0.95);
+            color: white;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+        }
+
+        .nav-btn.active {
+            color: var(--canada-red);
+            border-bottom: 2px solid var(--canada-red);
+        }
+    </style>
+</head>
+<body class="overflow-hidden flex flex-col h-screen">
+
+    <!-- Global atmospheric Header -->
+    <header class="h-20 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-8 shadow-2xl shrink-0 z-50">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-red-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-red-900/20">
+                <i data-lucide="shield-half"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-white leading-tight tracking-tight">Canada Sovereign Hub</h1>
+                <p class="text-[10px] text-slate-500 uppercase tracking-[0.2em] font-semibold">Operative Heritage & Atmospheric Intelligence</p>
+            </div>
+        </div>
+        
+        <nav class="hidden md:flex gap-8 text-sm font-semibold uppercase tracking-widest text-slate-400">
+            <button onclick="switchView('map-view')" class="nav-btn active px-2 py-6 transition-all hover:text-white" id="btn-map-view">Network Map</button>
+            <button onclick="switchView('treaty-view')" class="nav-btn px-2 py-6 transition-all hover:text-white" id="btn-treaty-view">Treaties</button>
+            <button onclick="switchView('const-view')" class="nav-btn px-2 py-6 transition-all hover:text-white" id="btn-const-view">Constitutions</button>
+            <button onclick="switchView('mark-view')" class="nav-btn px-2 py-6 transition-all hover:text-white" id="btn-mark-view">Marksmanship</button>
+        </nav>
+
+        <div class="flex items-center gap-6">
+            <div class="text-right hidden sm:block">
+                <span class="text-[10px] block text-slate-500 uppercase">Live Intelligence</span>
+                <span id="header-weather" class="text-sm font-bold text-red-500">Syncing...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Operative Arena -->
+    <div class="flex-1 flex overflow-hidden">
+        
+        <!-- Interactive Navigation Slider (Left) -->
+        <aside class="w-80 bg-slate-900 border-r border-slate-800 h-full flex flex-col shrink-0 z-40 shadow-2xl">
+            <div class="p-6 border-b border-slate-800">
+                <h2 class="text-lg font-bold text-white">Foundation Registry</h2>
+                <div class="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    Live Data Feed Verified
+                </div>
+            </div>
+            
+            <div id="sidebar-content" class="flex-1 overflow-y-auto history-sidebar p-4 space-y-3">
+                <!-- Content injected dynamically based on active view -->
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 relative bg-slate-950">
+            
+            <!-- VIEW 1: Interactive Map -->
+            <section id="map-view" class="view-section active h-full w-full">
+                <div id="map"></div>
+                
+                <!-- Floating Intelligence Widget -->
+                <div class="absolute bottom-8 left-8 z-[1000] glass-panel p-5 w-72 shadow-2xl">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="p-2 bg-red-600/20 rounded-lg">
+                            <i data-lucide="fingerprint" class="text-red-500 w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-white">Security & Origin</h4>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Pinpoints represent verified "Entitlement Points" where legal sovereignty was manifested through document or discovery.
+                    </p>
+                </div>
+            </section>
+
+            <!-- VIEW 2: Treaties Page -->
+            <section id="treaty-view" class="view-section h-full w-full p-12 overflow-y-auto">
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex items-center gap-4 mb-8">
+                        <i data-lucide="scroll-text" class="text-red-500 w-10 h-10"></i>
+                        <h2 class="text-4xl font-bold">The Numbered Treaties</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="treaty-grid">
+                        <!-- Treaty widgets injected here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: Constitutional Acts -->
+            <section id="const-view" class="view-section h-full w-full p-12 overflow-y-auto">
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex items-center gap-4 mb-8">
+                        <i data-lucide="landmark" class="text-red-500 w-10 h-10"></i>
+                        <h2 class="text-4xl font-bold">Constitutional Milestones</h2>
+                    </div>
+                    <div class="space-y-8" id="const-timeline">
+                        <!-- Timeline of acts -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 4: Marksmanship & Figures -->
+            <section id="mark-view" class="view-section h-full w-full p-12 overflow-y-auto">
+                <div class="max-w-6xl mx-auto">
+                    <div class="flex items-center gap-4 mb-12">
+                        <i data-lucide="target" class="text-red-500 w-10 h-10"></i>
+                        <h2 class="text-4xl font-bold">People of Marksmanship</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="marksmanship-grid">
+                        <!-- Profiles injected here -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // Data Registry
+        const heritagePoints = [
+            { id: "qc", name: "Quebec City", coords: [46.8139, -71.2080], year: "1608", doc: "Quebec Act", mark: "Samuel de Champlain" },
+            { id: "ott", name: "Ottawa", coords: [45.4215, -75.6972], year: "1857", doc: "BNA Act 1867", mark: "Victoria Regina" },
+            { id: "cha", name: "Charlottetown", coords: [46.2382, -63.1311], year: "1864", doc: "Confederation", mark: "Fathers of Confed." },
+            { id: "wpg", name: "Winnipeg", coords: [49.8951, -97.1384], year: "1870", doc: "Manitoba Act", mark: "Louis Riel" },
+            { id: "vic", name: "Victoria", coords: [48.4284, -123.3656], year: "1871", doc: "Terms of Union", mark: "Sir James Douglas" }
+        ];
+
+        const treaties = [
+            { title: "Treaty 1", region: "Manitoba", year: "1871", detail: "Stone Fort Treaty. First of the numbered treaties." },
+            { title: "Treaty 6", region: "Sask/Alberta", year: "1876", detail: "Includes the 'Medicine Chest' clause, foundation of healthcare entitlements." },
+            { title: "Treaty 7", region: "Southern Alberta", year: "1877", detail: "Involving the Blackfoot Confederacy at Blackfoot Crossing." },
+            { title: "Treaty 8", region: "North/Athabasca", year: "1899", detail: "Covering the largest land mass in Northern Canada." }
+        ];
+
+        const marksmanship = [
+            { name: "Sir John A. Macdonald", title: "Nation Builder", impact: "Architect of the Transcontinental Railway and the National Policy." },
+            { name: "Viola Desmond", title: "Civil Rights Icon", impact: "Catalyst for the end of racial segregation in Nova Scotia." },
+            { name: "Terry Fox", title: "Global Marathoner", impact: "Symbol of resilience and the unified Canadian spirit in health research." }
+        ];
+
+        // Global Map Variable
+        let map;
+
+        function initMap() {
+            map = L.map('map', { zoomControl: false }).setView([56, -96], 4);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+
+            heritagePoints.forEach(p => {
+                const marker = L.marker(p.coords).addTo(map);
+                marker.bindPopup(`
+                    <div class="p-2">
+                        <h4 class="font-bold text-red-500">${p.name}</h4>
+                        <p class="text-xs text-slate-300 mt-1">Foundation: ${p.year}</p>
+                        <p class="text-[10px] text-slate-500 mt-2">DOC: ${p.doc}</p>
+                    </div>
+                `);
+            });
+        }
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(viewId).classList.add('active');
+            document.getElementById(`btn-${viewId}`).classList.add('active');
+            
+            updateSidebar(viewId);
+            if(viewId === 'map-view' && map) map.invalidateSize();
+            lucide.createIcons();
+        }
+
+        function updateSidebar(viewId) {
+            const container = document.getElementById('sidebar-content');
+            container.innerHTML = '';
+            
+            if(viewId === 'map-view') {
+                heritagePoints.forEach(p => {
+                    container.innerHTML += `
+                        <div class="glass-panel p-4 cursor-pointer hover:bg-white/5 transition" onclick="map.flyTo([${p.coords}], 8)">
+                            <div class="flex justify-between text-[10px] text-red-500 font-bold mb-1">
+                                <span>${p.year}</span>
+                                <span>ORIGIN</span>
+                            </div>
+                            <h4 class="font-semibold text-white">${p.name}</h4>
+                            <p class="text-[10px] text-slate-500 mt-1">${p.doc}</p>
+                        </div>
+                    `;
+                });
+            } else if(viewId === 'treaty-view') {
+                treaties.forEach(t => {
+                    container.innerHTML += `
+                        <div class="glass-panel p-4 border-l-2 border-red-600">
+                            <h4 class="text-white font-bold">${t.title}</h4>
+                            <p class="text-[10px] text-slate-400 mt-1">${t.region} | ${t.year}</p>
+                        </div>
+                    `;
+                });
+            } else {
+                container.innerHTML = `<div class="p-8 text-center text-slate-600 text-xs italic">Section Intelligence Details Encrypted or Syncing...</div>`;
+            }
+        }
+
+        function populateGrids() {
+            // Populate Treaties
+            const treatyGrid = document.getElementById('treaty-grid');
+            treaties.forEach(t => {
+                treatyGrid.innerHTML += `
+                    <div class="glass-panel p-8 hover:border-red-500/50 transition-all duration-300 group">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-2xl font-bold text-white">${t.title}</h3>
+                            <span class="bg-red-600/20 text-red-500 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-tighter">${t.year}</span>
+                        </div>
+                        <p class="text-slate-400 text-sm leading-relaxed">${t.detail}</p>
+                        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
+                            <span class="text-xs text-slate-500">${t.region} Territory</span>
+                            <i data-lucide="plus" class="w-4 h-4 text-slate-600 group-hover:text-red-500 cursor-pointer"></i>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Populate Marksmanship
+            const markGrid = document.getElementById('marksmanship-grid');
+            marksmanship.forEach(m => {
+                markGrid.innerHTML += `
+                    <div class="glass-panel overflow-hidden group">
+                        <div class="h-48 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center relative">
+                             <div class="w-24 h-24 rounded-full border-4 border-red-600/30 flex items-center justify-center bg-slate-950">
+                                <i data-lucide="user" class="w-12 h-12 text-slate-700"></i>
+                             </div>
+                             <div class="absolute bottom-4 left-4">
+                                <span class="bg-red-600 text-white text-[10px] px-2 py-1 font-bold rounded">${m.title}</span>
+                             </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">${m.name}</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">${m.impact}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Populate Constitutional Timeline
+            const timeline = document.getElementById('const-timeline');
+            const acts = [
+                { year: "1867", name: "British North America Act", desc: "The birth of the Dominion of Canada." },
+                { year: "1931", name: "Statute of Westminster", desc: "Full legal freedom for the Dominion." },
+                { year: "1982", name: "Constitution Act & Charter", desc: "Complete patriation and inclusion of Rights & Freedoms." }
+            ];
+            acts.forEach(a => {
+                timeline.innerHTML += `
+                    <div class="flex gap-8 relative">
+                        <div class="w-24 shrink-0 text-right">
+                            <span class="text-2xl font-bold text-red-600">${a.year}</span>
+                        </div>
+                        <div class="pb-12 border-l-2 border-slate-800 pl-8 relative">
+                            <div class="absolute -left-[9px] top-2 w-4 h-4 rounded-full bg-red-600 border-4 border-slate-950"></div>
+                            <h4 class="text-xl font-bold text-white mb-2">${a.name}</h4>
+                            <p class="text-sm text-slate-400">${a.desc}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Real-time Intelligence Simulation
+        function updateAtmospheric() {
+            const temps = ["-12°C", "-5°C", "0°C", "2°C"];
+            const header = document.getElementById('header-weather');
+            header.innerText = `OTTAWA: ${temps[Math.floor(Math.random()*temps.length)]} | SYNCED`;
+        }
+
+        window.onload = () => {
+            initMap();
+            updateSidebar('map-view');
+            populateGrids();
+            updateAtmospheric();
+            setInterval(updateAtmospheric, 10000);
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
